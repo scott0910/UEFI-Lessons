@@ -1,5 +1,3 @@
-[English](README.md) | 繁體中文
-
 這一課我們繼續改進「Hello World」應用程式。
 
 只是想做個簡單的 printf，卻要寫這麼長一串，實在有點繁瑣：
@@ -80,7 +78,7 @@ $ build --platform=UefiLessonsPkg/UefiLessonsPkg.dsc \
 #include <Library/UefiBootServicesTableLib.h>
 ```
 
-這個函式庫已經列在我們的 `*.dsc` 檔案中，所以不必再做其他修改：
+這個函式庫已經列在我們的 *.dsc 檔案中，所以不必再做其他修改：
 ```
 [LibraryClasses]
   ...
@@ -150,7 +148,7 @@ collect2: error: ld returned 1 exit status
 make: *** [GNUmakefile:307: /home/kostr/edk2/Build/UefiLessonsPkg/RELEASE_GCC5/X64/UefiLessonsPkg/HelloWorld/HelloWorld/DEBUG/HelloWorld.dll] Error 1
 ```
 
-編譯步驟成功了，但連結器（linker）失敗了。這通常表示 `*.h` 檔已經就緒，但實際的函式庫沒有被連結進來。
+編譯步驟成功了，但連結器（linker）失敗了。這通常表示 *.h 檔已經就緒，但實際的函式庫沒有被連結進來。
 
 ```
 $ grep UefiLib -r ./ --include=*.inf | grep LIBRARY_CLASS
@@ -185,7 +183,7 @@ $ grep MemoryAllocationLib -r ./ --include=*.inf | grep LIBRARY_CLASS | grep Mde
 ./MdePkg/Library/UefiMemoryAllocationLib/UefiMemoryAllocationLib.inf:  LIBRARY_CLASS                  = MemoryAllocationLib|DXE_DRIVER DXE_RUNTIME_DRIVER DXE_SMM_DRIVER UEFI_APPLICATION UEFI_DRIVER
 ```
 
-把這行加入 `*.dsc` 檔案：
+把這行加入 *.dsc 檔案：
 ```
 [LibraryClasses]
   ...

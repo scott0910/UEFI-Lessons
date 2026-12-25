@@ -1,5 +1,3 @@
-[English](README.md) | 繁體中文
-
 上一課我們建置了一個 TianoCore 原始碼中已經內建的應用程式。
 
 這一課，我們要一步步做出自己的應用程式。
@@ -10,7 +8,7 @@
 mkdir SimplestApp
 ```
 
-接著為應用程式建立 `*.c` 原始檔，內容如下：
+接著為應用程式建立 *.c 原始檔，內容如下：
 ```
 $ cat SimplestApp/SimplestApp.c
 
@@ -25,7 +23,7 @@ UefiMain (
 }
 ```
 
-再來需要建立 edk2 應用程式的設定檔。在 edk2 中，這類設定以 `*.inf` 格式表示。
+再來需要建立 edk2 應用程式的設定檔。在 edk2 中，這類設定以 *.inf 格式表示。
 INF 檔可以包含多個區段：
 - Defines
 - Sources
@@ -51,7 +49,7 @@ e7218aab-998e-4d88-af9b-9573a5bf90ea
 MODULE_TYPE - 我們要建置的是可以從 UEFI shell 執行的應用程式，因此這裡使用 `UEFI_APPLICATION`。UEFI 應用程式就像是可以從 shell 執行的簡單程式：它會被載入到某個記憶體位址，執行後回傳結果，之後所占用的記憶體就會被釋放。這個欄位也可以填其他值，例如 UEFI_DRIVER，差別在於驅動程式載入後，即使執行完畢仍會留在記憶體中。
 其他可用的值列於：<https://edk2-docs.gitbook.io/edk-ii-inf-specification/appendix_f_module_types>
 
-ENTRY_POINT - `*.c` 原始檔中主函式的名稱。我們的主函式叫做 `UefiMain`，所以這裡就填這個值。
+ENTRY_POINT - *.c 原始檔中主函式的名稱。我們的主函式叫做 `UefiMain`，所以這裡就填這個值。
 
 - Sources - edk2 模組的原始檔
 - LibraryClasses - 這個最精簡的範例需要引入 `UefiApplicationEntryPoint` 函式庫類別（library class）
@@ -81,7 +79,7 @@ vi SimplestApp/SimplestApp.inf
 建立 INF 檔之後，還需要把應用程式加入某個套件，才能進行建置。
 
 我們還沒有自己的套件，所以先把它加入先前編譯過的 `OvmfPkg/OvmfPkgX64.dsc`。
-在 Components 區段中加入應用程式 `*.inf` 檔的路徑：
+在 Components 區段中加入應用程式 *.inf 檔的路徑：
 ```
  ################################################################################
  [Components]
@@ -136,3 +134,5 @@ Shell> fs0:
 FS0:\> SimplestApp.efi
 FS0:\>
 ```
+
+

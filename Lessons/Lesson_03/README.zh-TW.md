@@ -1,5 +1,3 @@
-[English](README.md) | 繁體中文
-
 終於可以來寫我們的「Hello World」應用程式了。
 
 首先，比照 `SimplestApp` 模組，在套件目錄中建立一個新的 edk2 模組：

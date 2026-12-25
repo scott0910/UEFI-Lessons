@@ -1,6 +1,4 @@
-[English](README.md) | 繁體中文
-
-上一課為了建置我們的應用程式，我們把它的 `*.inf` 檔當作元件加入另一個套件，再建置那個套件。這顯然不是好做法，所以這一課我們要建立自己的套件。
+上一課為了建置我們的應用程式，我們把它的 *.inf 檔當作元件加入另一個套件，再建置那個套件。這顯然不是好做法，所以這一課我們要建立自己的套件。
 
 首先，從 `OvmfPkg/OvmfPkgX64.dsc` 檔案中移除我們的應用程式：
 ```
@@ -60,7 +58,7 @@ $ grep UefiApplicationEntryPoint -r ./ --include=*.inf | grep LIBRARY_CLASS
 ./MdePkg/Library/UefiApplicationEntryPoint/UefiApplicationEntryPoint.inf:  LIBRARY_CLASS                  = UefiApplicationEntryPoint|UEFI_APPLICATION
 ```
 
-因此，需要在 `*.dsc` 檔案中加入這幾行：
+因此，需要在 *.dsc 檔案中加入這幾行：
 ```
 [LibraryClasses]
   UefiApplicationEntryPoint|MdePkg/Library/UefiApplicationEntryPoint/UefiApplicationEntryPoint.inf
@@ -95,7 +93,7 @@ build.py...
 ```
 
 可以看到，錯誤訊息的類型和剛才一樣。看來我們引入的 `UefiApplicationEntryPoint` 模組本身還需要引入其他函式庫。於是我們再次搜尋所需的函式庫……再一次……又再一次。
-最後，我們的 `*.dsc` 檔案會像這樣：
+最後，我們的 *.dsc 檔案會像這樣：
 ```
 [Defines]
   PLATFORM_NAME                  = UefiLessonsPkg

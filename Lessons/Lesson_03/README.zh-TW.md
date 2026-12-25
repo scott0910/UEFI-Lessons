@@ -1,4 +1,8 @@
+Finally we are ready to write our "Hello World" app.
+
 終於可以來寫我們的「Hello World」應用程式了。
+
+First we create a new edk2 module in our package directory similar to the our `SimplestApp` module:
 
 首先，比照 `SimplestApp` 模組，在套件目錄中建立一個新的 edk2 模組：
 ```
@@ -21,12 +25,16 @@ $ vi UefiLessonsPkg/HelloWorld/HelloWorld.inf
 [LibraryClasses]
   UefiApplicationEntryPoint
 ```
+Don't forget to add our newly created app to the `Components` section of the package DSC file
+
 別忘了把新建立的應用程式加入套件 DSC 檔的 `Components` 區段：
 ```
 [Components]
   UefiLessonsPkg/SimplestApp/SimplestApp.inf
 + UefiLessonsPkg/HelloWorld/HelloWorld.inf
 ```
+Next we need to write the source code file. Let's remember the code for our SimplestApp:
+
 接下來要撰寫原始碼檔案。先回顧一下 SimplestApp 的程式碼：
 ```
 EFI_STATUS
@@ -39,9 +47,15 @@ UefiMain (
   return EFI_SUCCESS;
 }
 ```
+To print something to the console ("Hello World" message in our case) we need to use services from the `EFI_SYSTEM_TABLE` that is passed to the entry point of our app.
+
 要在主控台（console）印出內容（在這裡是「Hello World」訊息），需要使用 `EFI_SYSTEM_TABLE` 提供的服務，這個表會傳入應用程式的進入點。
 
+The description of the `EFI_SYSTEM_TABLE` can be found in the UEFI specification (https://uefi.org/sites/default/files/resources/UEFI_Spec_2_8_final.pdf).
+
 `EFI_SYSTEM_TABLE` 的說明可以在 UEFI 規格書中找到（<https://uefi.org/sites/default/files/resources/UEFI_Spec_2_8_final.pdf>）。
+
+EFI_SYSTEM_TABLE is a struct that was populated by the UEFI firmware and contains pointers to the runtime and boot services tables.
 
 EFI_SYSTEM_TABLE 是由 UEFI 韌體填入內容的結構，其中包含指向執行期服務（runtime services）表與開機服務（boot services）表的指標。
 ```
@@ -61,10 +75,17 @@ typedef struct {
  EFI_CONFIGURATION_TABLE *ConfigurationTable;
 } EFI_SYSTEM_TABLE;
 ```
+We are interested in the `ConOut` field. `ConOut` is abbreviaton for "Console Output" and according to the UEFI spec it is a pointer to the `EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL` interface that is associated with `ConsoleOutHandle`.
+
 我們關注的是 `ConOut` 欄位。`ConOut` 是「Console Output」（主控台輸出）的縮寫。根據 UEFI 規格，它是一個指向 `EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL` 介面的指標，而該介面與 `ConsoleOutHandle` 相關聯。
+
+If we keep digging into UEFI spec we can find description of the `EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL`.
+According to the spec `EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL` defines the minimum requirements for a text-based ConsoleOut device.
 
 繼續深入 UEFI 規格，可以找到 `EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL` 的說明。
 根據規格，`EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL` 定義了文字型 ConsoleOut 裝置的最低需求。
+
+As everything in UEFI it has GUID:
 
 和 UEFI 中的所有東西一樣，它也有 GUID：
 ```
@@ -72,6 +93,8 @@ typedef struct {
  {0x387477c2,0x69c7,0x11d2,\
  {0x8e,0x39,0x00,0xa0,0xc9,0x69,0x72,0x3b}}
 ```
+
+And the interface description is:
 
 而介面的描述如下：
 ```
@@ -88,10 +111,14 @@ typedef struct _EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL {
  SIMPLE_TEXT_OUTPUT_MODE *Mode;
 } EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL;
 ```
+Right now we are interested in a `OutputString` method:
+
 目前我們關注的是 `OutputString` 方法：
 ```
 OutputString     Displays the string on the device at the current cursor location.
 ```
+This is what we need. Let's look at the function description:
+
 這正是我們需要的。來看看這個函式的說明：
 ```
 EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL.OutputString()
@@ -112,9 +139,14 @@ This    A pointer to the EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL instance.
 String  The Null-terminated string to be displayed on the output device(s).
 ```
 
+In edk2 `EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL` is defined in the header file:
+https://github.com/tianocore/edk2/blob/master/MdePkg/Include/Protocol/SimpleTextOut.h
+
 在 edk2 中，`EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL` 定義於這個標頭檔：
 <https://github.com/tianocore/edk2/blob/master/MdePkg/Include/Protocol/SimpleTextOut.h>
 
+
+With all this knowledge we can write our source code file `UefiLessonsPkg/HelloWorld/HelloWorld.c`:
 
 有了這些知識，就可以撰寫原始碼檔案 `UefiLessonsPkg/HelloWorld/HelloWorld.c` 了：
 ```
@@ -130,17 +162,26 @@ UefiMain (
 }
 ```
 
+The `L""` signifies that the string is composed from CHAR16 symbols, as was required in spec.
+
 `L""` 表示這個字串由 CHAR16 字元組成，這是規格的要求。
+
+As for `CHAR16` - UEFI uses special names like these for simple types. It is a proxy for a different type realization in different processor architectures.
+When we compile our code code for X64, our realization would be picked from a file https://github.com/tianocore/edk2/blob/master/MdePkg/Include/X64/ProcessorBind.h:
 
 至於 `CHAR16`，UEFI 會為簡單型別使用這類特別的名稱。它是一層中介，讓不同的處理器架構可以對應到不同的型別實作。
 為 X64 編譯程式碼時，會採用這個檔案中的實作 <https://github.com/tianocore/edk2/blob/master/MdePkg/Include/X64/ProcessorBind.h>：
 ```
 typedef unsigned short      CHAR16;
 ```
+For example RISCV would define it like this (https://github.com/tianocore/edk2/blob/master/MdePkg/Include/RiscV64/ProcessorBind.h):
+
 又例如 RISCV 的定義是這樣（<https://github.com/tianocore/edk2/blob/master/MdePkg/Include/RiscV64/ProcessorBind.h>）：
 ```
 typedef unsigned short      CHAR16  __attribute__ ((aligned (2)));
 ```
+
+All the simple types for X64:
 
 X64 的所有簡單型別如下：
 ```
@@ -193,6 +234,8 @@ X64 的所有簡單型別如下：
 ```
 
 
+Let's finally compile our edk2 module:
+
 終於可以編譯我們的 edk2 模組了：
 ```
 $ build --platform=UefiLessonsPkg/UefiLessonsPkg.dsc \
@@ -200,6 +243,8 @@ $ build --platform=UefiLessonsPkg/UefiLessonsPkg.dsc \
         --arch=X64 \
         --buildtarget=RELEASE --tagname=GCC5
 ```
+
+Copy the app to our `UEFI_disk` folder and run OVMF:
 
 把應用程式複製到 `UEFI_disk` 資料夾，並執行 OVMF：
 ```
